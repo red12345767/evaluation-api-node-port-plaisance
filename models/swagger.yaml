@@ -1,0 +1,100 @@
+openapi: 3.0.0
+info:
+  title: API Port de Plaisance
+  description: API pour la gestion des réservations de catways du port de Russell
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Serveur local
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  /users:
+    post:
+      summary: Créer un nouvel utilisateur (Inscription)
+      tags: [Utilisateurs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: Capitaine Haddock
+                email:
+                  type: string
+                  example: haddock@moulinsart.be
+                password:
+                  type: string
+                  example: millesabords!
+      responses:
+        201:
+          description: Utilisateur créé avec succès
+        400:
+          description: Erreur dans les données
+    get:
+      summary: Lister tous les utilisateurs
+      tags: [Utilisateurs]
+      responses:
+        200:
+          description: Liste des utilisateurs récupérée
+
+  /login:
+    post:
+      summary: Se connecter
+      tags: [Utilisateurs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: haddock@moulinsart.be
+                password:
+                  type: string
+                  example: millesabords!
+      responses:
+        200:
+          description: Connexion réussie (renvoie le token)
+        401:
+          description: Email ou mot de passe incorrect
+
+  /users/{email}:
+    get:
+      summary: Récupérer un utilisateur par son email
+      tags: [Utilisateurs]
+      parameters:
+        - in: path
+          name: email
+          schema:
+            type: string
+          required: true
+          description: Email de l'utilisateur
+      responses:
+        200:
+          description: Détails de l'utilisateur
+        404:
+          description: Utilisateur non trouvé
+    delete:
+      summary: Supprimer un utilisateur
+      tags: [Utilisateurs]
+      parameters:
+        - in: path
+          name: email
+          schema:
+            type: string
+          required: true
+      responses:
+        200:
+          description: Utilisateur supprimé

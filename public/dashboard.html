@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Tableau de Bord - Port de Russell</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; display: flex; }
+        nav { width: 250px; background: #343a40; color: white; height: 100vh; padding: 20px; }
+        main { flex: 1; padding: 40px; background: #f8f9fa; }
+        h1 { color: #007bff; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-top: 20px; }
+        button { padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .nav-link { display: block; color: white; text-decoration: none; margin: 15px 0; padding: 10px; border-radius: 4px; }
+        .nav-link:hover { background: #495057; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>Gestion Port de Russell</h2>
+        <p>Bienvenue, <span id="userDisplay">...</span></p>
+        <hr>
+        <a href="/dashboard.html" class="nav-link">Tableau de bord</a>
+        <a href="/catways.html" class="nav-link">Liste des Catways</a>
+        <a href="/api-docs" class="nav-link" target="_blank">Documentation API</a>
+        <br>
+        <button onclick="logout()">Déconnexion</button>
+    </nav>
+    <main>
+        <h1>Tableau de Bord</h1>
+        <div class="card">
+            <h3>Statistiques rapides</h3>
+            <p>Ici, tu pourras bientôt voir le nombre de catways disponibles et les réservations en cours.</p>
+        </div>
+    </main>
+
+    <script>
+        // Vérification de sécurité : si pas de token, retour au login
+        const token = localStorage.getItem('token');
+        if (!token) {
+            window.location.href = '/index.html';
+        }
+
+        // Affichage du nom de l'utilisateur
+        document.getElementById('userDisplay').textContent = localStorage.getItem('username') || 'Utilisateur';
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/index.html';
+        }
+    </script>
+</body>
+</html>

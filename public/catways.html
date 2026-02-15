@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Catways - Port de Russell</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; display: flex; }
+        nav { width: 250px; background: #343a40; color: white; height: 100vh; padding: 20px; position: fixed; }
+        main { margin-left: 290px; flex: 1; padding: 40px; background: #f8f9fa; min-height: 100vh; }
+        h1 { color: #007bff; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #007bff; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+        .nav-link { display: block; color: white; text-decoration: none; margin: 15px 0; padding: 10px; border-radius: 4px; }
+        .nav-link:hover { background: #495057; }
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .long { background: #e3f2fd; color: #0d47a1; }
+        .short { background: #fff3e0; color: #e65100; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>Gestion Port ⚓</h2>
+        <a href="/dashboard.html" class="nav-link">Tableau de bord</a>
+        <a href="/catways.html" class="nav-link" style="background: #495057;">Liste des Catways</a>
+        <a href="/api-docs" class="nav-link" target="_blank">Documentation API</a>
+        <br>
+        <button onclick="localStorage.clear(); window.location.href='/index.html'" style="padding: 10px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;">Déconnexion</button>
+    </nav>
+
+    <main>
+        <h1>Liste des Catways</h1>
+        <p>Voici l'état actuel des pontons du port.</p>
+        
+        <table id="catwayTable">
+            <thead>
+                <tr>
+                    <th>N° Catway</th>
+                    <th>Type</th>
+                    <th>État</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="catwayList">
+                </tbody>
+        </table>
+    </main>
+
+    <script>
+        // Vérification du token
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/index.html';
+
+        async function loadCatways() {
+            try {
+                // On appelle ton API créée précédemment
+                const response = await fetch('/api/catways', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const catways = await response.json();
+
+                const list = document.getElementById('catwayList');
+                list.innerHTML = '';
+
+                catways.forEach(c => {
+                    const row = `<tr>
+                        <td><strong>${c.catwayNumber}</strong></td>
+                        <td><span class="badge ${c.catwayType}">${c.catwayType}</span></td>
+                        <td>${c.catwayState}</td>
+                        <td>
+                            <button onclick="viewDetail('${c._id}')" style="background:#007bff; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Détails</button>
+                        </td>
+                    </tr>`;
+                    list.innerHTML += row;
+                });
+            } catch (err) {
+                console.error("Erreur lors du chargement :", err);
+            }
+        }
+
+        function viewDetail(id) {
+    // Redirige vers la page détails avec l'ID dans l'URL
+    window.location.href = `/catway-details.html?id=${id}`;
+}
+
+        loadCatways();
+    </script>
+</body>
+</html>

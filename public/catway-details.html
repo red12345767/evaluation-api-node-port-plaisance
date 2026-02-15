@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Détails Catway - Port de Russell</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; display: flex; background: #f8f9fa; }
+        nav { width: 250px; background: #343a40; color: white; height: 100vh; padding: 20px; position: fixed; }
+        main { margin-left: 290px; flex: 1; padding: 40px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #6c757d; color: white; }
+        .btn-delete { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <nav>
+        <h2>Gestion Port ⚓</h2>
+        <a href="/dashboard.html" style="color:white; display:block; margin:10px 0;">← Retour</a>
+    </nav>
+
+    <main>
+        <h1>Détails du Catway <span id="catwayNum">...</span></h1>
+        
+        <div class="card">
+            <h3>Informations Générales</h3>
+            <p><strong>Type :</strong> <span id="catwayType">...</span></p>
+            <p><strong>État actuel :</strong> <span id="catwayState">...</span></p>
+        </div>
+
+        <div class="card">
+            <h3>Réservations en cours</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Bateau</th>
+                        <th>Du</th>
+                        <th>Au</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="resList"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        const token = localStorage.getItem('token');
+        // On récupère l'ID passé dans l'URL (ex: ?id=123)
+        const urlParams = new URLSearchParams(window.location.search);
+        const catwayId = urlParams.get('id');
+
+        async function loadData() {
+            // 1. Infos du Catway
+            const resCat = await fetch(`/api/catways/${catwayId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const catway = await resCat.json();
+            document.getElementById('catwayNum').textContent = catway.catwayNumber;
+            document.getElementById('catwayType').textContent = catway.catwayType;
+            document.getElementById('catwayState').textContent = catway.catwayState;
+
+            // 2. Liste des réservations
+            const resRes = await fetch(`/api/catways/${catwayId}/reservations`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const reservations = await resRes.json();
+            const list = document.getElementById('resList');
+            list.innerHTML = '';
+            
+            reservations.forEach(r => {
+                list.innerHTML += `<tr>
+                    <td>${r.clientName}</td>
+                    <td>${r.boatName}</td>
+                    <td>${new Date(r.startDate).toLocaleDateString()}</td>
+                    <td>${new Date(r.endDate).toLocaleDateString()}</td>
+                    <td><button class="btn-delete" onclick="deleteRes('${r._id}')">Supprimer</button></td>
+                </tr>`;
+            });
+        }
+
+        async function deleteRes(resId) {
+            if(confirm("Supprimer cette réservation ?")) {
+                await fetch(`/api/catways/${catwayId}/reservations/${resId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                loadData();
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>

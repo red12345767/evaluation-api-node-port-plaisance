@@ -1,0 +1,316 @@
+openapi: 3.0.0
+info:
+  title: API Port de Plaisance
+  description: Documentation de l'API pour la gestion du port de Russell
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Serveur local
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Catway:
+      type: object
+      properties:
+        catwayNumber:
+          type: integer
+          example: 10
+        catwayType:
+          type: string
+          enum: [long, short]
+          example: long
+        catwayState:
+          type: string
+          example: "Bon état"
+    Reservation:
+      type: object
+      properties:
+        catwayNumber:
+          type: integer
+          example: 10
+        clientName:
+          type: string
+          example: "Jean Dupont"
+        boatName:
+          type: string
+          example: "Le Titanic"
+        startDate:
+          type: string
+          format: date-time
+          example: "2023-06-01T10:00:00.000Z"
+        endDate:
+          type: string
+          format: date-time
+          example: "2023-06-10T10:00:00.000Z"
+
+security:
+  - bearerAuth: []
+
+paths:
+  # -------------------------
+  # ROUTES UTILISATEURS
+  # -------------------------
+  /users:
+    get:
+      summary: Lister tous les utilisateurs
+      tags: [Utilisateurs]
+      responses:
+        200:
+          description: Succès
+    post:
+      summary: Créer un utilisateur (Inscription)
+      tags: [Utilisateurs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+      responses:
+        201:
+          description: Utilisateur créé
+
+  /login:
+    post:
+      summary: Se connecter
+      tags: [Utilisateurs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: "haddock@moulinsart.be"
+                password:
+                  type: string
+                  example: "millesabords!"
+      responses:
+        200:
+          description: Connexion réussie (Token reçu)
+
+  /users/{email}:
+    get:
+      summary: Voir un utilisateur
+      tags: [Utilisateurs]
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Détails utilisateur
+    put:
+      summary: Modifier un utilisateur
+      tags: [Utilisateurs]
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: 
+                  type: string
+                email:
+                  type: string
+      responses:
+        200:
+          description: Utilisateur modifié
+    delete:
+      summary: Supprimer un utilisateur
+      tags: [Utilisateurs]
+      parameters:
+        - name: email
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Utilisateur supprimé
+
+  # -------------------------
+  # ROUTES CATWAYS
+  # -------------------------
+  /catways:
+    get:
+      summary: Lister tous les catways
+      tags: [Catways]
+      responses:
+        200:
+          description: Liste récupérée
+    post:
+      summary: Créer un catway
+      tags: [Catways]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Catway'
+      responses:
+        201:
+          description: Catway créé
+
+  /catways/{id}:
+    get:
+      summary: Détail d'un catway
+      tags: [Catways]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Détails du catway
+    put:
+      summary: Modifier un catway (état)
+      tags: [Catways]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                catwayState:
+                  type: string
+                  example: "En réparation"
+      responses:
+        200:
+          description: Catway mis à jour
+    delete:
+      summary: Supprimer un catway
+      tags: [Catways]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Catway supprimé
+
+  # -------------------------
+  # ROUTES RESERVATIONS
+  # -------------------------
+  /catways/{id}/reservations:
+    get:
+      summary: Lister les réservations d'un catway
+      tags: [Réservations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID du catway
+      responses:
+        200:
+          description: Liste des réservations
+    post:
+      summary: Créer une réservation
+      tags: [Réservations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reservation'
+      responses:
+        201:
+          description: Réservation créée
+
+  /catways/{id}/reservations/{idReservation}:
+    get:
+      summary: Détail d'une réservation
+      tags: [Réservations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: idReservation
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Détails de la réservation
+    put:
+      summary: Modifier une réservation
+      tags: [Réservations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: idReservation
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reservation'
+      responses:
+        200:
+          description: Réservation modifiée
+    delete:
+      summary: Supprimer une réservation
+      tags: [Réservations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: idReservation
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: Réservation supprimée
